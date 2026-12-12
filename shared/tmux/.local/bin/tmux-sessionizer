@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    printf 'Usage: tmux-sessionizer [--no-editor] [DIRECTORY]\n'
+}
+
+editor=true
+case ${1:-} in
+    --help|-h) usage; exit ;;
+    --no-editor) editor=false; shift ;;
+esac
+if (($# > 1)); then
+    usage >&2
+    exit 2
+fi
+
+if (($#)); then
+    directory=$1
+else
+    if ! command -v fzf >/dev/null; then
+        printf 'Install fzf or pass a project directory.\n' >&2
+        exit 1
+    fi
+    IFS=: read -r -a roots <<< "${TMUX_PROJECT_DIRS:-$HOME/personal:$HOME/class:$HOME/clone:$HOME}"
+    if ! IFS= read -r -d '' directory < <(
+        for root in "${roots[@]}"; do
+            if [[ -d $root ]]; then
+                find "${root%/}/." -mindepth 1 -maxdepth 1 -type d -print0
+            fi
+        done | fzf --read0 --print0
+    ); then
+        exit 0
+    fi
+fi
+
+directory=$(cd -- "$directory" && pwd -P)
+name=${directory##*/}
+name=${name//[.:]/_}
+name=${name:-root}
+target="=$name"
+
+# Only the caller that creates a session opens its editor window.
+if ! tmux has-session -t "$target" 2>/dev/null; then
+    if session=$(tmux new-session -ds "$name" -c "$directory" -P -F '#{session_id}'); then
+        if $editor && command -v nvim >/dev/null; then
+            tmux new-window -t "$session" -n editor -c "$directory" \
+                sh -c 'nvim .; exec "${SHELL:-/bin/sh}"'
+        fi
+    else
+        tmux has-session -t "$target" 2>/dev/null || exit 1
+    fi
+fi
+
+if [[ $(tmux display-message -p -t "$target:" '#{session_path}') != "$directory" ]]; then
+    printf 'Session %s already belongs to another directory.\n' "$name" >&2
+    exit 1
+fi
+
+if [[ -n ${TMUX:-} ]]; then
+    exec tmux switch-client -t "$target"
+fi
+exec tmux attach-session -t "$target"

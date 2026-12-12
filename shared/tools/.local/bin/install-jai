@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# != 1 || ! -f $1 ]]; then
+    printf 'Usage: install-jai PATH_TO_JAI_ARCHIVE.zip\n' >&2
+    exit 2
+fi
+
+case $(uname -s) in
+    Darwin) binary=jai-macos ;;
+    Linux) binary=jai-linux ;;
+    *) printf 'Jai installer supports macOS and Linux.\n' >&2; exit 1 ;;
+esac
+
+data=${XDG_DATA_HOME:-$HOME/.local/share}/jai
+bin=$HOME/.local/bin
+mkdir -p "$data" "$bin"
+if [[ -e $bin/jai && ! -L $bin/jai ]]; then
+    printf 'Move the existing executable at %s/jai first.\n' "$bin" >&2
+    exit 1
+fi
+
+release=$(mktemp -d "$data/release.XXXXXXXX")
+trap 'rm -rf -- "$release"' EXIT
+unzip -q "$1" -d "$release"
+if [[ ! -f $release/jai/bin/$binary ]]; then
+    printf 'Archive is missing jai/bin/%s.\n' "$binary" >&2
+    exit 1
+fi
+chmod +x "$release/jai/bin/$binary"
+ln -sfn "$release/jai/bin/$binary" "$bin/jai"
+trap - EXIT
+printf 'Installed %s -> %s\n' "$bin/jai" "$release/jai/bin/$binary"

@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+set -eu
+
+if [ "$#" -gt 1 ]; then
+    printf 'Usage: yabai-float-app [APP_REGEX]\n' >&2
+    exit 2
+fi
+
+if [ "$#" -eq 1 ]; then
+    app=$1
+else
+    app=$(osascript -e 'tell application "System Events" to get name of first application process whose frontmost is true')
+    app=$(printf '%s\n' "$app" | sed 's/[][\.^$*+?(){}|]/\\&/g')
+    app="^$app\$"
+fi
+
+file=${YABAI_FLOATING_APPS:-$HOME/floating_apps.txt}
+if ! grep -Fxq -- "$app" "$file" 2>/dev/null; then
+    printf '%s\n' "$app" >> "$file"
+    yabai --restart-service
+fi

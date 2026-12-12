@@ -1,0 +1,23 @@
+[
+  {
+    "label": "File Finder",
+    "command": "file=$(tv files) && [ -n \"$file\" ] && zed \"$file\"",
+    "hide": "always",
+    "allow_concurrent_runs": true,
+    "use_new_terminal": true
+  },
+  {
+    "label": "Find in Files",
+    "command": "file=$(tv --input \"${ZED_SELECTED_TEXT:-}\" --exact text) && [ -n \"$file\" ] && zed \"$file\"",
+    "hide": "always",
+    "allow_concurrent_runs": true,
+    "use_new_terminal": true
+  },
+  {
+    "label": "Lazygit",
+    "command": "lazygit -p \"$ZED_WORKTREE_ROOT\"",
+    "hide": "always",
+    "allow_concurrent_runs": true,
+    "use_new_terminal": true
+  }
+]

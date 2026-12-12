@@ -1,0 +1,19 @@
+#!/usr/bin/env sh
+set -eu
+
+config_dir=${XDG_CONFIG_HOME:-$HOME/.config}/ghostty
+theme_file=$config_dir/theme.local
+current=
+if [ -r "$theme_file" ]; then
+    current=$(sed -n 's/^theme = //p' "$theme_file")
+fi
+
+case $current in
+    jblow) next=jblow_black ;;
+    jblow_black) next=tkyo ;;
+    *) next=jblow ;;
+esac
+
+mkdir -p "$config_dir"
+printf 'theme = %s\n' "$next" > "$theme_file"
+printf 'Ghostty theme: %s\n' "$next"

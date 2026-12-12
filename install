@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo=$(cd -- "$(dirname -- "$0")" && pwd -P)
+target=$HOME
+platform=
+options=(--no-folding '--ignore=\.DS_Store$' '--ignore=(config|theme)\.local$')
+
+usage() {
+    cat <<'HELP'
+Usage: ./install [--dry-run | --delete] [--target DIR]
+                 [--platform macos|linux] [PACKAGE ...]
+       ./install --list [--platform macos|linux]
+
+Default packages: zsh tmux nvim tools
+HELP
+}
+
+die() {
+    printf '%s\n' "$*" >&2
+    exit 1
+}
+
+list=false
+dry_run=false
+while (($#)); do
+    case $1 in
+        --dry-run) dry_run=true; shift ;;
+        --delete) options+=(--delete); shift ;;
+        --list) list=true; shift ;;
+        --target) target=${2:?--target requires a directory}; shift 2 ;;
+        --platform) platform=${2:?--platform requires macos or linux}; shift 2 ;;
+        --help|-h) usage; exit ;;
+        --) shift; break ;;
+        -*) die "Unknown option: $1" ;;
+        *) break ;;
+    esac
+done
+
+if [[ -z $platform ]]; then
+    case $(uname -s) in
+        Darwin) platform=macos ;;
+        Linux) platform=linux ;;
+        *) die "This installer supports macOS and Linux." ;;
+    esac
+fi
+
+case $platform in
+    macos) platform_packages=(aerospace cursor ghostty-macos karabiner sketchybar skhd vscode yabai) ;;
+    linux) platform_packages=(cursor neofetch) ;;
+    *) die "Unknown platform: $platform" ;;
+esac
+
+shared_packages=(alacritty ghostty ideavim kitty nvim tmux tools vim yazi zed zsh)
+if $list; then
+    printf 'Shared\n  %s\n' "${shared_packages[*]}"
+    printf '%s\n  %s\n' "$platform" "${platform_packages[*]}"
+    exit
+fi
+
+if (($# == 0)); then
+    set -- zsh tmux nvim tools
+fi
+
+command -v stow >/dev/null || die "Install GNU Stow first."
+[[ -d $target ]] || die "Target directory does not exist: $target"
+
+shared=()
+native=()
+for package; do
+    [[ $package =~ ^[a-z][a-z0-9-]*$ ]] || die "Invalid package name: $package"
+    case " ${shared_packages[*]} " in
+        *" $package "*) shared+=("$package"); continue ;;
+    esac
+    case " ${platform_packages[*]} " in
+        *" $package "*) native+=("$package") ;;
+        *) die "Unknown package for $platform: $package" ;;
+    esac
+done
+
+stow_packages() {
+    if ((${#shared[@]})); then
+        stow "${options[@]}" "$@" -d "$repo/shared" -t "$target" "${shared[@]}" || return
+    fi
+    if ((${#native[@]})); then
+        stow "${options[@]}" "$@" -d "$repo/$platform" -t "$target" "${native[@]}"
+    fi
+}
+
+if $dry_run; then
+    stow_packages --simulate --verbose
+else
+    # Check both trees before changing any links.
+    if ! conflicts=$(stow_packages --simulate 2>&1); then
+        die "$conflicts"
+    fi
+    stow_packages
+fi

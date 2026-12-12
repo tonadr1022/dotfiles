@@ -12,9 +12,6 @@ map("v", "<C-d>", "<C-d>zz")
 -- search selection cursor center
 map("n", "n", "nzzzv")
 map("n", "N", "Nzzzv")
--- Diagnostic keymaps
-map("n", "[d", vim.diagnostic.goto_prev, { desc = "Go to previous [D]iagnostic message" })
-map("n", "]d", vim.diagnostic.goto_next, { desc = "Go to next [D]iagnostic message" })
 -- move visual selection
 -- map("v", "J", ":m '>+1<CR>gv=gv")
 -- map("v", "K", ":m '<-2<CR>gv=gv")
@@ -40,7 +37,7 @@ map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 vim.keymap.set("n", "<leader>cf", function()
   local select = vim.ui.select
 
-  vim.ui.select = function(items, opts, on_choice)
+  vim.ui.select = function(items, _, on_choice)
     vim.ui.select = select
     on_choice(items[1], 1)
   end

@@ -1,0 +1,5 @@
+WHITE=0xffcad3f5
+RED=0xffed8796
+BLUE=0xff8aadf4
+YELLOW=0xffeed49f
+ORANGE=0xfff5a97f
