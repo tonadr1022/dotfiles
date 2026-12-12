@@ -36,3 +36,18 @@ map({ "n", "v" }, "<leader>sb", "<cmd>FzfLua grep_curbuf<cr>", { desc = "Buffer"
 map("n", "<leader>rn", vim.lsp.buf.rename, { desc = "Rename" })
 vim.keymap.del({ "n", "v" }, "<C-F>")
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
+
+vim.keymap.set("n", "<leader>cf", function()
+  local select = vim.ui.select
+
+  vim.ui.select = function(items, opts, on_choice)
+    vim.ui.select = select
+    on_choice(items[1], 1)
+  end
+
+  vim.lsp.buf.code_action({
+    context = {
+      only = { "quickfix" },
+    },
+  })
+end, { desc = "Apply first quick fix" })

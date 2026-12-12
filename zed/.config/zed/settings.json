@@ -7,11 +7,38 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "edit_predictions": {
+    "allow_data_collection": "no",
+    "copilot": {
+      "prediction_debounce": 75
+    },
+    "provider": "copilot"
+  },
+  "format_on_save": "on",
+  "project_panel": {
+    "dock": "left"
+  },
+  "outline_panel": {
+    "dock": "left"
+  },
+  "collaboration_panel": {
+    "dock": "left"
+  },
+  "agent": {
+    "dock": "right",
+    "favorite_models": [],
+    "model_parameters": [],
+    "tool_permissions": {
+      "default": "allow",
+      "tools": {}
+    }
+  },
   "show_wrap_guides": false,
   "indent_guides": {
     "enabled": false,
   },
   "git_panel": {
+    "dock": "left",
     "tree_view": true,
   },
   "git": {
@@ -65,6 +92,5 @@
       "terminal.background": "#000",
       "scrollbar.track.background": "#000",
       }
-    }
   }
 }

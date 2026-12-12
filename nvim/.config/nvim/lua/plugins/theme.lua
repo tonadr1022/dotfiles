@@ -2,11 +2,11 @@ return {
   {
     "LazyVim/LazyVim",
     opts = {
+      --     colorscheme = "catppuccin",
       colorscheme = "tokyonight",
     },
   },
   {
-
     "folke/tokyonight.nvim",
     config = function()
       require("tokyonight").setup({

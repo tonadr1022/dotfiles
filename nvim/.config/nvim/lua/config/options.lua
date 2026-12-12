@@ -116,3 +116,11 @@ vim.filetype.add({
     hlsli = "hlsl",
   },
 })
+
+vim.filetype.add({
+  extension = {
+    slang = "slang",
+  },
+})
+
+vim.g.ai_cmp = false

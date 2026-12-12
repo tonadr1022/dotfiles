@@ -1,22 +1,22 @@
 {
   "editor.stickyScroll.enabled": false,
   "editor.renderWhitespace": "none",
-  "workbench.colorCustomizations": {
-    "editor.background": "#000000",
-    "terminal.background": "#000000",
-    "sideBar.background": "#0a0a0a",
-    "activityBar.background": "#000000",
-    "statusBar.background": "#000000",
-    "panel.background": "#000000",
-    "tab.activeBackground": "#0d0d0d",
-    "tab.inactiveBackground": "#050505",
-    "editorGroupHeader.tabsBackground": "#000000",
-    "titleBar.activeBackground": "#000000",
-    "titleBar.inactiveBackground": "#000000",
-    "breadcrumb.background": "#000000",
-    "editorGutter.background": "#000000",
-    "minimap.background": "#000000"
-  },
+  // "workbench.colorCustomizations": {
+  //   "editor.background": "#000000",
+  //   "terminal.background": "#000000",
+  //   "sideBar.background": "#0a0a0a",
+  //   "activityBar.background": "#000000",
+  //   "statusBar.background": "#000000",
+  //   "panel.background": "#000000",
+  //   "tab.activeBackground": "#0d0d0d",
+  //   "tab.inactiveBackground": "#050505",
+  //   "editorGroupHeader.tabsBackground": "#000000",
+  //   "titleBar.activeBackground": "#000000",
+  //   "titleBar.inactiveBackground": "#000000",
+  //   "breadcrumb.background": "#000000",
+  //   "editorGutter.background": "#000000",
+  //   "minimap.background": "#000000"
+  // },
   // EDITOR
   "editor.inlayHints.enabled": "off",
   "editor.guides.indentation": false,
@@ -135,7 +135,7 @@
       ]
     }
   ],
-  "workbench.colorTheme": "Tomorrow Night Blue",
+  "workbench.colorTheme": "Tokyo Night",
   "zenMode.fullScreen": false,
   "window.density.editorTabHeight": "compact",
   "workbench.editor.scrollToSwitchTabs": true,
@@ -163,5 +163,11 @@
       "name": "zoxide",
       "command": "cursor $(zoxide query --interactive)"
     }
-  ]
+  ],
+  "cursor.composer.queueMessageDefaultBehavior": "steer",
+  "[slang]": {
+    "editor.defaultFormatter": "shader-slang.slang-language-extension",
+    "editor.formatOnSave": true
+  },
+  "slang.format.clangFormatStyle": "file"
 }

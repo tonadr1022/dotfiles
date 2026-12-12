@@ -7,13 +7,8 @@
 // from the command palette.
 [
   {
-    "context": "((vim_mode == helix_normal || vim_mode == helix_select) && !menu)",
     "bindings": {
-      "space v h": "pane::SplitDown",
-    },
-  },
-  {
-    "bindings": {
+      "ctrl-[": ["workspace::SendKeystrokes", "escape"],
       "shift-ctrl-h": "workspace::ActivatePaneLeft",
       "shift-ctrl-l": "workspace::ActivatePaneRight",
       "shift-ctrl-j": "workspace::ActivatePaneDown",
@@ -29,9 +24,7 @@
   {
     "context": "VimControl && !menu",
     "bindings": {
-      "space v v": "pane::SplitRight",
       "ctrl-\\": "pane::SplitRight",
-      "space w d": "pane::CloseActiveItem",
       "ctrl-h": "workspace::ActivatePaneLeft",
       "ctrl-l": "workspace::ActivatePaneRight",
       "ctrl-d": [
@@ -41,14 +34,6 @@
       "ctrl-u": [
         "action::Sequence",
         ["vim::ScrollUp", "editor::ScrollCursorCenter"],
-      ],
-      "space s g": [
-        "task::Spawn",
-        { "task_name": "Find in Files", "reveal_target": "center" },
-      ],
-      "space l g": [
-        "task::Spawn",
-        { "task_name": "Lazygit", "reveal_target": "center" },
       ],
     },
   },
@@ -64,10 +49,6 @@
       //   "task::Spawn",
       //   { "task_name": "File Finder", "reveal_target": "center" },
       // ],
-      "space s f": [
-        "task::Spawn",
-        { "task_name": "File Finder", "reveal_target": "center" },
-      ],
       "ctrl-w": "pane::CloseActiveItem",
     },
   },
@@ -80,8 +61,23 @@
     },
   },
   {
-    "context": "Workspace",
+    "context": "(vim_mode == normal || vim_mode == visual) && !menu",
     "bindings": {
+      "space v h": "pane::SplitDown",
+      "space v v": "pane::SplitRight",
+      "space w d": "pane::CloseActiveItem",
+      "space s g": [
+        "task::Spawn",
+        { "task_name": "Find in Files", "reveal_target": "center" },
+      ],
+      "space l g": [
+        "task::Spawn",
+        { "task_name": "Lazygit", "reveal_target": "center" },
+      ],
+      "space s f": [
+        "task::Spawn",
+        { "task_name": "File Finder", "reveal_target": "center" },
+      ],
       "space h": "pane::TogglePinTab",
       "space 1": ["pane::ActivateItem", 0],
       "space 2": ["pane::ActivateItem", 1],
@@ -104,4 +100,22 @@
   //     "space 3": ["task::Spawn", { "task_name": "open crp 3" }],
   //   },
   // },
+
+  {
+    "context": "Workspace",
+    "bindings": {
+      "ctrl-s": "workspace::Save",
+    },
+  },
+  {
+    "context": "Workspace",
+    "unbind": {
+      "cmd-s": "workspace::Save",
+    },
+  },
+  {
+    "bindings": {
+      "ctrl-alt-o": "editor::SwitchSourceHeader",
+    },
+  },
 ]

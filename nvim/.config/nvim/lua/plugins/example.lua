@@ -19,6 +19,9 @@ return {
         clangd = {
           filetypes = { "h", "hpp", "c", "cpp", "objc", "objcpp", "cuda", "proto" },
         },
+        slangd = {
+          filetypes = { "slang", "hlsl", "shaderslang" },
+        },
       },
     },
   },

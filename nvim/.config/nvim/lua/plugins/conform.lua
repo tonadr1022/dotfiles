@@ -6,6 +6,7 @@ return {
         objc = { "clang_format" },
         objcpp = { "clang_format" },
         hlsl = { "clang_format" },
+        slang = { lsp_format = "prefer" },
       },
     },
   },
