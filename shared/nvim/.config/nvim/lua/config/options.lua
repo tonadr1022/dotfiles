@@ -16,7 +16,7 @@ opt.showmode = true
 
 opt.swapfile = false
 opt.updatetime = 50
-opt.timeoutlen = 200
+opt.timeoutlen = 150
 opt.inccommand = "split"
 opt.cmdheight = 0
 

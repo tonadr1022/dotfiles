@@ -68,9 +68,32 @@ snippet, applies a Sidekick next edit, or accepts an inline LSP suggestion.
 tree. **Space o l** opens the Trouble symbols outline. **Space c f** applies
 a sole quick fix or prompts when several are available.
 
-Snacks handles the default picker and explorer. The dashboard and the
-`ff`, `fg`, `fz`, and `fw` shortcuts still use fff for files and text. Use
-**Space g d** to compare the working tree with a branch in Diffview.
+FFF handles file and text search. **Space s f** finds files, **Space s g**
+greps, **Space s z** fuzzy-greps, and **Space s w** greps the current word or
+visual selection. **Space f F**, **Space s G**, and **Space s W** use the
+current directory. **Space s b** searches the current buffer with Snacks.
+Use **Space g d** to compare the working tree with a branch in Diffview.
+
+**Space o b** builds a CMake Debug target or runs `jai build.jai`.
+**Space o r** picks an Overseer task discovered from the workspace, including
+tasks in `.vscode/tasks.json`. Use `:ProjectRun Task Name` to run a task by
+name. Task output opens in the terminal dock, and build diagnostics are
+available in quickfix with **Space x q**. **Space o R** reruns the last project task,
+and **Space o w** toggles the task list. **Space o d** builds CMake Debug
+and launches the project's `Debug (CMake)` profile from `.vscode/launch.json`
+with CodeLLDB and an integrated terminal. Use `:ProjectDebug` with arguments
+to override that profile's arguments for one launch.
+
+Go and Jai tooling are enabled by default. On a machine that should skip
+either language, create `~/.config/nvim/local.json` and restart Neovim.
+
+```json
+{ "go": false, "jai": false }
+```
+
+Omit either key to keep that language enabled. A Go-disabled machine uses
+its own Lazy lockfile under Neovim's state directory. When Jai is enabled,
+Neovim starts Jails if `jails` is on `PATH`.
 
 ## Desktop settings
 

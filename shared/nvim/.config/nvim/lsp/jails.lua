@@ -1,5 +1,5 @@
 return {
   cmd = { "jails" },
-  root_markers = { "build.jai", ".git" },
+  root_markers = { { "jails.json", "build.jai" }, ".git" },
   filetypes = { "jai" },
 }

@@ -3,13 +3,14 @@ return {
     "folke/snacks.nvim",
     keys = {
       { "<leader>gd", false },
-      {
-        "<leader>/",
-        function()
-          Snacks.picker.lines()
-        end,
-        desc = "Find in current buffer",
-      },
+      { "<leader><space>", false },
+      { "<leader>/", false },
+      { "<leader>ff", false },
+      { "<leader>fF", false },
+      { "<leader>sg", false },
+      { "<leader>sG", false },
+      { "<leader>sw", false, mode = { "n", "x" } },
+      { "<leader>sW", false, mode = { "n", "x" } },
     },
     opts = {
       picker = {

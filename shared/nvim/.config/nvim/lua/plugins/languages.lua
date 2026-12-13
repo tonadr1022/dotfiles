@@ -1,3 +1,9 @@
+local features = require("config.features")
+local parsers = { "glsl", "hlsl", "objc" }
+if features.jai then
+  parsers[#parsers + 1] = "jai"
+end
+
 return {
   {
     "neovim/nvim-lspconfig",
@@ -5,7 +11,8 @@ return {
       inlay_hints = { enabled = false },
       servers = {
         glsl_analyzer = {},
-        jails = { mason = false, enabled = vim.fn.executable("jails") == 1 },
+        gopls = { enabled = features.go },
+        jails = { mason = false, enabled = features.jai and vim.fn.executable("jails") == 1 },
         neocmake = { mason = false },
         slangd = { filetypes = { "slang", "hlsl", "shaderslang" } },
       },
@@ -15,6 +22,9 @@ return {
   {
     "nvim-treesitter/nvim-treesitter",
     init = function()
+      if not features.jai then
+        return
+      end
       vim.api.nvim_create_autocmd("User", {
         group = vim.api.nvim_create_augroup("jai_parser", { clear = true }),
         pattern = "TSUpdate",
@@ -29,7 +39,7 @@ return {
         end,
       })
     end,
-    opts = { ensure_installed = { "glsl", "hlsl", "objc" } },
+    opts = { ensure_installed = parsers },
   },
   {
     "nvim-treesitter/nvim-treesitter-context",

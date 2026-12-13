@@ -1,8 +1,8 @@
 return {
-  { "akinsho/bufferline.nvim", enabled = false },
+  { "akinsho/bufferline.nvim", enabled = true },
   { "folke/flash.nvim", enabled = false },
   { "folke/noice.nvim", enabled = false },
-  { "nvim-neo-tree/neo-tree.nvim", opts = { enable_diagnostics = false } },
+  { "nvim-neo-tree/neo-tree.nvim", opts = { enable_diagnostics = true } },
   {
     "folke/tokyonight.nvim",
     opts = {
