@@ -1,34 +1,30 @@
-local opt = vim.opt
+vim.g.lazyvim_picker = "snacks"
+vim.g.lazyvim_explorer = "neo-tree"
 
+local opt = vim.opt
 opt.tabstop = 4
 opt.softtabstop = 4
 opt.shiftwidth = 4
 opt.colorcolumn = "120"
-opt.scrolloff = 10
 opt.cursorlineopt = "number"
 opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
-
+opt.scrolloff = 10
 opt.spell = true
 opt.spelllang = "en_us"
 opt.spelloptions = "camel"
+opt.showmode = true
 
 opt.swapfile = false
-opt.inccommand = "split"
 opt.updatetime = 50
 opt.timeoutlen = 200
-opt.pumheight = 8
+opt.inccommand = "split"
 opt.cmdheight = 0
-
-opt.isfname:append("@-@")
-vim.g.lazyvim_picker = "snacks"
-vim.g.lazyvim_explorer = "neo-tree"
-vim.g.ai_cmp = false
 
 vim.filetype.add({
   extension = {
+    jai = "jai",
     hlsl = "hlsl",
     hlsli = "hlsl",
-    jai = "jai",
     slang = "slang",
   },
 })

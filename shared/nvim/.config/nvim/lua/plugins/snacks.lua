@@ -1,9 +1,20 @@
 return {
   {
     "folke/snacks.nvim",
-    priority = 1000,
-    lazy = false,
+    keys = {
+      { "<leader>gd", false },
+      {
+        "<leader>/",
+        function()
+          Snacks.picker.lines()
+        end,
+        desc = "Find in current buffer",
+      },
+    },
     opts = {
+      picker = {
+        layout = { fullscreen = true },
+      },
       terminal = {
         win = {
           position = "float",
@@ -24,7 +35,7 @@ return {
 ██║███╗██║██╔══██║██║██╔═══╝     ██║╚██╗██║██╔══██║██╔══╝      ██║╚██╗██║██╔══██║██╔══╝  
 ╚███╔███╔╝██║  ██║██║██║         ██║ ╚████║██║  ██║███████╗    ██║ ╚████║██║  ██║███████╗
  ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝╚═╝         ╚═╝  ╚═══╝╚═╝  ╚═╝╚══════╝    ╚═╝  ╚═══╝╚═╝  ╚═╝╚══════╝
-                                                                                         
+
 ]],
           -- stylua: ignore
           keys = {
@@ -40,6 +51,7 @@ return {
           },
         },
       },
+      notifier = { style = "minimal" },
       scroll = { enabled = false },
       indent = { enabled = false },
       dim = { enabled = false },

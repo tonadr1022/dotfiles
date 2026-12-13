@@ -1,0 +1,29 @@
+#
+[window]
+decorations = "None"
+opacity = 1.0
+padding = { x = 6, y = 0 }
+
+[colors.primary]
+background = "#000000"
+
+[colors.cursor]
+cursor = "#FFFFFF"
+text = "#1E1E2E"
+
+[selection]
+save_to_clipboard = true
+
+[mouse]
+hide_when_typing = true
+
+[font]
+normal = { family = "JetBrainsMono NF" }
+bold = { family = "JetBrainsMono NF" }
+
+[general]
+live_config_reload = true
+import = ["themes/tokyo-night.toml"]
+
+[env]
+TERM = "alacritty"

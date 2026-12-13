@@ -2,62 +2,111 @@
 set -euo pipefail
 
 usage() {
-    printf 'Usage: tmux-sessionizer [--no-editor] [DIRECTORY]\n'
+    printf 'Usage: tmux-sessionizer [--] [DIRECTORY]\n'
 }
 
-editor=true
-case ${1:-} in
-    --help|-h) usage; exit ;;
-    --no-editor) editor=false; shift ;;
-esac
+die() {
+    printf '%s\n' "$*" >&2
+    exit 1
+}
+
+list_projects() {
+    local root
+    for root in "${roots[@]}"; do
+        if [[ -d $root ]]; then
+            # The trailing /. lets find traverse roots that are symlinks.
+            [[ $root == /* ]] || root=./$root
+            find "${root%/}/." -mindepth 1 -maxdepth 1 -type d -print0
+        fi
+    done
+}
+
+while (($#)); do
+    case $1 in
+        -h | --help)
+            usage
+            exit
+            ;;
+        --no-editor) shift ;;
+        --)
+            shift
+            break
+            ;;
+        -*)
+            usage >&2
+            exit 2
+            ;;
+        *) break ;;
+    esac
+done
 if (($# > 1)); then
     usage >&2
     exit 2
 fi
 
+command -v tmux >/dev/null || die 'Install tmux to manage project sessions.'
+
+# An inherited TMUX value can outlive the server it refers to.
+inside_tmux=false
+if [[ -n ${TMUX:-} ]]; then
+    tmux_context=${TMUX#*,}
+    if [[ $(tmux display-message -p '#{pid}' 2>/dev/null) == "${tmux_context%%,*}" ]]; then
+        inside_tmux=true
+    else
+        unset TMUX TMUX_PANE
+    fi
+fi
+
 if (($#)); then
     directory=$1
 else
-    if ! command -v fzf >/dev/null; then
-        printf 'Install fzf or pass a project directory.\n' >&2
-        exit 1
+    command -v fzf >/dev/null || die 'Install fzf or pass a project directory.'
+    IFS=: read -r -a roots <<<"${TMUX_PROJECT_DIRS:-$HOME/personal:$HOME/class:$HOME/clone:$HOME}"
+
+    selection=$(mktemp)
+    trap 'rm -f -- "$selection"' EXIT
+    if fzf --read0 --print0 --no-multi < <(list_projects) >"$selection"; then
+        IFS= read -r -d '' directory <"$selection"
+    else
+        case $? in
+            1 | 130) exit 0 ;; # No match or picker canceled.
+            *) die 'fzf failed to select a project.' ;;
+        esac
     fi
-    IFS=: read -r -a roots <<< "${TMUX_PROJECT_DIRS:-$HOME/personal:$HOME/class:$HOME/clone:$HOME}"
-    if ! IFS= read -r -d '' directory < <(
-        for root in "${roots[@]}"; do
-            if [[ -d $root ]]; then
-                find "${root%/}/." -mindepth 1 -maxdepth 1 -type d -print0
-            fi
-        done | fzf --read0 --print0
-    ); then
-        exit 0
-    fi
+    rm -f -- "$selection"
+    trap - EXIT
 fi
 
-directory=$(cd -- "$directory" && pwd -P)
+[[ -n $directory ]] || die 'Project directory is empty.'
+[[ $directory == /* ]] || directory=./$directory
+CDPATH= cd -P -- "$directory"
+directory=$PWD
 name=${directory##*/}
 name=${name//[.:]/_}
 name=${name:-root}
-target="=$name"
+target="=$name:"
 
-# Only the caller that creates a session opens its editor window.
-if ! tmux has-session -t "$target" 2>/dev/null; then
-    if session=$(tmux new-session -ds "$name" -c "$directory" -P -F '#{session_id}'); then
-        if $editor && command -v nvim >/dev/null; then
-            tmux new-window -t "$session" -n editor -c "$directory" \
-                sh -c 'nvim .; exec "${SHELL:-/bin/sh}"'
-        fi
-    else
-        tmux has-session -t "$target" 2>/dev/null || exit 1
+find_session() {
+    tmux has-session -t "=$name" && tmux display-message -p -t "$target" '#{session_id}'
+}
+
+if ! session=$(find_session 2>/dev/null); then
+    # A concurrent invocation may create the session before new-session runs.
+    session=$(tmux new-session -ds "$name" -c "$directory" -P -F '#{session_id}' || find_session)
+fi
+
+# The suffix preserves trailing newlines through command substitution.
+session_path=$(tmux display-message -p -t "$session:" '#{session_path}.')
+[[ ${session_path%.} == "$directory" ]] || die "Session $name already belongs to another directory."
+
+if $inside_tmux; then
+    client=${TMUX_SESSIONIZER_CLIENT:-}
+    if [[ -z $client && -n ${TMUX_PANE:-} ]]; then
+        client=$(tmux display-message -p -t "$TMUX_PANE" '#{client_name}')
     fi
+    if [[ -n $client ]]; then
+        exec tmux switch-client -c "$client" -t "$session"
+    fi
+    exec tmux switch-client -t "$session"
 fi
-
-if [[ $(tmux display-message -p -t "$target:" '#{session_path}') != "$directory" ]]; then
-    printf 'Session %s already belongs to another directory.\n' "$name" >&2
-    exit 1
-fi
-
-if [[ -n ${TMUX:-} ]]; then
-    exec tmux switch-client -t "$target"
-fi
-exec tmux attach-session -t "$target"
+exec tmux attach-session -t "$session"

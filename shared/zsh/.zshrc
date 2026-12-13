@@ -1,5 +1,7 @@
 local config_dir=${${(%):-%N}:A:h}/.config/zsh
 
+setopt typeset_silent
+
 source "$config_dir/environment.zsh"
 case $OSTYPE in
     darwin*) source "$config_dir/macos.zsh" ;;

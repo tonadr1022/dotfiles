@@ -6,10 +6,16 @@ if [[ $# != 1 || ! -f $1 ]]; then
     exit 2
 fi
 
+archive=$1
+[[ $archive == /* ]] || archive=$PWD/$archive
+
 case $(uname -s) in
     Darwin) binary=jai-macos ;;
     Linux) binary=jai-linux ;;
-    *) printf 'Jai installer supports macOS and Linux.\n' >&2; exit 1 ;;
+    *)
+        printf 'Jai installer supports macOS and Linux.\n' >&2
+        exit 1
+        ;;
 esac
 
 data=${XDG_DATA_HOME:-$HOME/.local/share}/jai
@@ -22,7 +28,7 @@ fi
 
 release=$(mktemp -d "$data/release.XXXXXXXX")
 trap 'rm -rf -- "$release"' EXIT
-unzip -q "$1" -d "$release"
+unzip -q "$archive" -d "$release"
 if [[ ! -f $release/jai/bin/$binary ]]; then
     printf 'Archive is missing jai/bin/%s.\n' "$binary" >&2
     exit 1

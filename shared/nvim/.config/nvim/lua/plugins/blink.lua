@@ -1,7 +1,10 @@
 return {
   "saghen/blink.cmp",
   opts = {
-    completion = { ghost_text = { enabled = false } },
+    completion = {
+      list = { selection = { preselect = true, auto_insert = false } },
+      ghost_text = { enabled = false },
+    },
     keymap = {
       ["<Tab>"] = {
         "snippet_forward",

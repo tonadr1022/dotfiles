@@ -4,11 +4,12 @@ set -euo pipefail
 repo=$(cd -- "$(dirname -- "$0")" && pwd -P)
 target=$HOME
 platform=
+action=--stow
 options=(--no-folding '--ignore=\.DS_Store$' '--ignore=(config|theme)\.local$')
 
 usage() {
     cat <<'HELP'
-Usage: ./install [--dry-run | --delete] [--target DIR]
+Usage: ./install [--dry-run] [--restow | --delete] [--target DIR]
                  [--platform macos|linux] [PACKAGE ...]
        ./install --list [--platform macos|linux]
 
@@ -25,13 +26,35 @@ list=false
 dry_run=false
 while (($#)); do
     case $1 in
-        --dry-run) dry_run=true; shift ;;
-        --delete) options+=(--delete); shift ;;
-        --list) list=true; shift ;;
-        --target) target=${2:?--target requires a directory}; shift 2 ;;
-        --platform) platform=${2:?--platform requires macos or linux}; shift 2 ;;
-        --help|-h) usage; exit ;;
-        --) shift; break ;;
+        --dry-run)
+            dry_run=true
+            shift
+            ;;
+        --delete | --restow)
+            [[ $action == --stow || $action == "$1" ]] || die "Choose --restow or --delete."
+            action=$1
+            shift
+            ;;
+        --list)
+            list=true
+            shift
+            ;;
+        --target)
+            target=${2:?--target requires a directory}
+            shift 2
+            ;;
+        --platform)
+            platform=${2:?--platform requires macos or linux}
+            shift 2
+            ;;
+        --help | -h)
+            usage
+            exit
+            ;;
+        --)
+            shift
+            break
+            ;;
         -*) die "Unknown option: $1" ;;
         *) break ;;
     esac
@@ -70,7 +93,10 @@ native=()
 for package; do
     [[ $package =~ ^[a-z][a-z0-9-]*$ ]] || die "Invalid package name: $package"
     case " ${shared_packages[*]} " in
-        *" $package "*) shared+=("$package"); continue ;;
+        *" $package "*)
+            shared+=("$package")
+            continue
+            ;;
     esac
     case " ${platform_packages[*]} " in
         *" $package "*) native+=("$package") ;;
@@ -80,10 +106,10 @@ done
 
 stow_packages() {
     if ((${#shared[@]})); then
-        stow "${options[@]}" "$@" -d "$repo/shared" -t "$target" "${shared[@]}" || return
+        stow "${options[@]}" "$@" -d "$repo/shared" -t "$target" "$action" "${shared[@]}" || return
     fi
     if ((${#native[@]})); then
-        stow "${options[@]}" "$@" -d "$repo/$platform" -t "$target" "${native[@]}"
+        stow "${options[@]}" "$@" -d "$repo/$platform" -t "$target" "$action" "${native[@]}"
     fi
 }
 

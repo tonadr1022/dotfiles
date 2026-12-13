@@ -7,7 +7,7 @@ return {
         glsl_analyzer = {},
         jails = { mason = false, enabled = vim.fn.executable("jails") == 1 },
         neocmake = { mason = false },
-        slangd = { filetypes = { "slang", "hlsl" } },
+        slangd = { filetypes = { "slang", "hlsl", "shaderslang" } },
       },
     },
   },
@@ -31,7 +31,11 @@ return {
     end,
     opts = { ensure_installed = { "glsl", "hlsl", "objc" } },
   },
-  { "nvim-treesitter/nvim-treesitter-textobjects", enabled = false },
+  {
+    "nvim-treesitter/nvim-treesitter-context",
+    event = "LazyFile",
+    opts = {},
+  },
   {
     "stevearc/conform.nvim",
     opts = {

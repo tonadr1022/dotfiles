@@ -35,11 +35,16 @@ setopt prompt_subst
 PROMPT='%F{cyan}%2/ %F{red}${vcs_info_msg_0_}%F{green}>%f '
 
 bindkey '^N' forward-word
-if (( $+commands[tmux-sessionizer] )); then
+if (( $+commands[tmux-sessionizer.sh] || $+commands[tmux-sessionizer] )); then
     _tmux_sessionizer() {
-        zle -I
-        tmux-sessionizer </dev/tty
-        zle reset-prompt
+        # Let the shell give tmux the terminal after ZLE returns.
+        zle push-line
+        if (( $+commands[tmux-sessionizer.sh] )); then
+            BUFFER=tmux-sessionizer.sh
+        else
+            BUFFER=tmux-sessionizer
+        fi
+        zle accept-line
     }
     zle -N _tmux_sessionizer
     bindkey '^F' _tmux_sessionizer
@@ -48,7 +53,8 @@ fi
 # Load syntax highlighting after other plugins and widget definitions.
 local plugin plugin_dir
 for plugin in zsh-autosuggestions zsh-history-substring-search zsh-syntax-highlighting; do
-    for plugin_dir in "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins"         "${HOMEBREW_PREFIX:-/usr}/share" /usr/share/zsh/plugins; do
+    for plugin_dir in "${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins" \
+        "${HOMEBREW_PREFIX:-/usr}/share" /usr/share/zsh/plugins; do
         if [[ -r $plugin_dir/$plugin/$plugin.zsh ]]; then
             source "$plugin_dir/$plugin/$plugin.zsh"
             break
