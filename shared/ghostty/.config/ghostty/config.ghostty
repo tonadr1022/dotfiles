@@ -4,6 +4,8 @@ cursor-color = #ffffff
 cursor-style = block
 shell-integration-features = no-cursor,no-sudo,title
 keybind = ctrl+enter=unbind
+keybind = ctrl+tab=csi:9;5u
+keybind = ctrl+shift+tab=csi:9;6u
 maximize = true
 confirm-close-surface = false
 
