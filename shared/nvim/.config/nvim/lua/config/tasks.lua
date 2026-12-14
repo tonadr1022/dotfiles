@@ -116,11 +116,21 @@ function M.build()
 end
 
 function M.run(name)
-  require("overseer").run_task({ name = name, autostart = false }, function(task, err)
+  local overseer = require("overseer")
+  overseer.run_task({ name = name, autostart = false }, function(task, err)
     if err then
       vim.notify(err, vim.log.levels.WARN)
     elseif task then
+      local tab
       task:set_component({ "open_output", direction = "dock", on_start = "always" })
+      task:subscribe("on_start", function()
+        tab = vim.api.nvim_get_current_tabpage()
+      end)
+      task:subscribe("on_complete", function(_, status)
+        if status == "SUCCESS" and tab and vim.api.nvim_tabpage_is_valid(tab) then
+          vim.api.nvim_win_call(vim.api.nvim_tabpage_get_win(tab), overseer.close)
+        end
+      end)
       task:start()
     end
   end)
