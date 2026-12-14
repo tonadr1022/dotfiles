@@ -177,20 +177,30 @@ function M.debug(args)
       and (profile.type == "lldb" or profile.type == "codelldb")
       and type(profile.program) == "string"
     then
+      local function expand_workspace(value)
+        if type(value) ~= "string" then
+          return value
+        end
+        return (value:gsub("${workspaceFolder}", function()
+          return root
+        end))
+      end
       local config = {
         name = profile.name,
         type = "codelldb",
         request = "launch",
-        program = profile.program:gsub("${workspaceFolder}", function()
-          return root
-        end),
-        cwd = (profile.cwd or "${workspaceFolder}"):gsub("${workspaceFolder}", function()
-          return root
-        end),
+        program = expand_workspace(profile.program),
+        cwd = expand_workspace(profile.cwd or "${workspaceFolder}"),
         args = args and #args > 0 and args or profile.args,
+        env = profile.env and vim.tbl_map(expand_workspace, profile.env),
         stopOnEntry = profile.stopOnEntry or profile.stopAtEntry,
         terminal = "integrated",
+        preLaunchTask = profile.preLaunchTask,
       }
+      if config.preLaunchTask then
+        dap.run(config)
+        return
+      end
       start_task(root, "CMake build (Debug)", { "sh", "-c", cmake_build }, function()
         if not dap.session() then
           dap.run(config)
