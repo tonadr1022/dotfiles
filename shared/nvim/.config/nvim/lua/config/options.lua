@@ -1,24 +1,24 @@
 vim.g.lazyvim_picker = "snacks"
 vim.g.lazyvim_explorer = "neo-tree"
 
-local opt = vim.opt
-opt.tabstop = 4
-opt.softtabstop = 4
-opt.shiftwidth = 4
-opt.colorcolumn = "120"
-opt.cursorlineopt = "number"
-opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
-opt.scrolloff = 10
-opt.spell = true
-opt.spelllang = "en_us"
-opt.spelloptions = "camel"
-opt.showmode = true
+vim.opt.tabstop = 4
+vim.opt.softtabstop = 4
+vim.opt.shiftwidth = 4
+vim.opt.colorcolumn = "120"
+vim.opt.cursorlineopt = "number"
+vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
+vim.opt.scrolloff = 10
+vim.opt.spell = true
+vim.opt.spelllang = "en_us"
+vim.opt.spelloptions = "camel"
+vim.opt.spellcapcheck = ""
+vim.opt.showmode = true
 
-opt.swapfile = false
-opt.updatetime = 50
-opt.timeoutlen = 150
-opt.inccommand = "split"
-opt.cmdheight = 0
+vim.opt.swapfile = false
+vim.opt.updatetime = 50
+vim.opt.timeoutlen = 150
+vim.opt.inccommand = "split"
+vim.opt.cmdheight = 0
 
 vim.filetype.add({
   extension = {
