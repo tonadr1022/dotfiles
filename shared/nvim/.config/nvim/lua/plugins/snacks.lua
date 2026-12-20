@@ -13,6 +13,9 @@ return {
       { "<leader>sW", false, mode = { "n", "x" } },
     },
     opts = {
+      image = {
+        enabled = not vim.g.neovide,
+      },
       picker = {
         layout = { fullscreen = true },
       },
