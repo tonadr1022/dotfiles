@@ -125,6 +125,10 @@ function M.run(name)
       task:set_component({ "open_output", direction = "dock", on_start = "always" })
       task:subscribe("on_start", function()
         tab = vim.api.nvim_get_current_tabpage()
+        if task:get_component("on_result_diagnostics") then
+          -- Overseer shares a namespace by task name but tracks buffers per task instance.
+          vim.diagnostic.reset(vim.api.nvim_create_namespace(task.name))
+        end
       end)
       task:subscribe("on_complete", function(_, status)
         if status == "SUCCESS" and tab and vim.api.nvim_tabpage_is_valid(tab) then

@@ -20,6 +20,8 @@ vim.opt.timeoutlen = 150
 vim.opt.inccommand = "split"
 vim.opt.cmdheight = 0
 
+vim.o.exrc = true
+
 vim.filetype.add({
   extension = {
     jai = "jai",
